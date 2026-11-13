@@ -137,10 +137,24 @@ def minimax(board: GomokuBoard) -> None:
         board_state = board
         path = []
         #check if there are evaluation states left
-        match board.winner:
+        
+        match board.winner():
             case 0:
-                return 0, board
-
+                return 0, path
+            case 1:
+                return -1, path
+            case 2:
+                return +1, path
+            
+        best_evaluation = float('inf')
+        best_path = []
+        open_states = board.next_boards(player)
+        for next_board in open_states:
+            evaluation, path =  value(next_board, switch_player(player))
+            if evaluation < best_evaluation:
+                best_evaluation = evaluation
+                best_path = [next_board] + path
+        return best_evaluation, best_path
 
         
         # Hint: Check MiniMaxReturnType as a hint for what to return!
@@ -153,7 +167,28 @@ def minimax(board: GomokuBoard) -> None:
     def maximize(board: GomokuBoard, player: int) -> MiniMaxReturnType:
         pass # TODO
         # Hint: very similar approach
+        board_state = board
+        path = []
 
+        match board_state.winner():
+            case 0:
+                return 0, path
+            case 1:
+                return -1, path
+            case 2:
+                return +1, path
+
+        best_evaluation = float('-inf')
+        best_path = []
+        open_states = board.next_boards(player)
+        for next_board in open_states:
+            evaluation, path = value(next_board, switch_player(player))
+            if evaluation > best_evaluation:
+                best_evaluation, best_path = evaluation, [next_board] + path
+        return best_evaluation, best_path
+
+        
+    
     _, solution = value(board, 2)
     if solution is not None:
         board.board = solution[0].board
@@ -161,7 +196,88 @@ def minimax(board: GomokuBoard) -> None:
 
 def alpha_beta(board: GomokuBoard) -> None:
     """Do the next step computed by the alpha-beta search."""
+    alpha = float('-inf')
+    beta = float('inf')
+    
     pass # TODO
+    def value(board: GomokuBoard, player: int,alpha:int, beta:int) -> MiniMaxReturnType:
+        if player == 2:
+            return maximize(board, player,alpha,beta)
+        return minimize(board, player,alpha,beta)
+
+
+    
+    def minimize(board: GomokuBoard, player: int, alpha:int, beta:int) -> MiniMaxReturnType:
+        pass # TODO
+        board_state = board
+        path = []
+        #check if there are evaluation states left
+        
+        match board.winner():
+            case 0:
+                return 0, path
+            case 1:
+                return -1, path
+            case 2:
+                return +1, path
+            
+        best_evaluation = float('inf')
+        best_path = []
+        open_states = board.next_boards(player)
+        for next_board in open_states:
+           
+            evaluation, path =  value(next_board, switch_player(player), alpha, beta)
+            if evaluation < best_evaluation:
+                best_evaluation = evaluation
+                best_path = [next_board] + path
+                if best_evaluation < beta:
+                    beta = best_evaluation
+            if alpha >= beta:
+                break
+        return best_evaluation, best_path
+
+        
+        # Hint: Check MiniMaxReturnType as a hint for what to return!
+        #       Is the game over? Do we have a winner? Is it a draw?
+        #       If it is over, the minimax value should be a positive or 
+        #           a negative number, depending on the winner; or with 0 if draw
+        #       If it is not over, check the next possible states (boards)!
+        #       Finally, return both the min value and the corresponding solution
+
+    def maximize(board: GomokuBoard, player: int, alpha:int, beta:int) -> MiniMaxReturnType:
+        pass # TODO
+        # Hint: very similar approach
+        board_state = board
+        path = []
+
+        match board_state.winner():
+            case 0:
+                return 0, path
+            case 1:
+                return -1, path
+            case 2:
+                return +1, path
+
+        best_evaluation = float('-inf')
+        best_path = []
+        open_states = board.next_boards(player)
+        for next_board in open_states:
+            evaluation, path = value(next_board, switch_player(player),alpha,beta)
+            if evaluation > best_evaluation:
+                best_evaluation, best_path = evaluation, [next_board] + path
+                if best_evaluation > alpha:
+                    alpha = best_evaluation
+            if alpha >= beta:
+                break
+        return best_evaluation, best_path
+
+        
+    
+    _, solution = value(board, 2,alpha, beta)
+    if solution is not None:
+        board.board = solution[0].board
+    
+    
     # Hint: Implement the alpha-beta pruning in the minimax algorithm
     #       You can start by just copying your minimax algorithm here
     #       Introduce alpha and beta as function parameters in each 
