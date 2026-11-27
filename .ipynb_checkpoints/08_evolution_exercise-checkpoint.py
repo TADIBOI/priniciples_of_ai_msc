@@ -113,6 +113,17 @@ def selection_roulette(states : list[State],
                         f : Callable[[State],int] = fitness
                       ) -> list[State]:
     '''Applies roulette wheel selection on population'''
+    
+    states_f_values = [f(state) for state in states]
+
+    n_states = len(states)
+
+    returned_states =  choices(states, states_f_values, k=n_states)
+    
+    return returned_states
+    
+
+    
     pass # TODO
     # Hint: Check lecture 7 (evolution) slide 14
     #       Use choices from random library (and the weights and k optional argument)
@@ -135,6 +146,16 @@ def recombination(states : list[State]) -> list[State]:
 
 def recombine(state_a : State, state_b : State) -> tuple[State, State]:
     '''Applies recombination step on two states'''
+
+    i = randint(0,len(state_a) -1)
+    j = randint(i+1, len(state_b))
+
+    state_a_rec = state_a[:i] + state_b[i:j] + state_a[j:]
+    state_b_rec = state_b[:i] + state_a[i:j] + state_b[j:]
+        
+    return state_a_rec, state_b_rec
+
+    
     pass # TODO
     # Hint: Check lecture 7 (evolution) slide 12
     #       choose 2 random indexes for division barriers, and then 
@@ -155,6 +176,21 @@ def repair(states : list[State]) -> list[State]:
 def repair_states(state_a : State, state_b : State) -> tuple[State,State]:
     '''Applies repair step on two states'''
     state_a_, state_b_ = state_a.copy(), state_b.copy()
+
+    for idx_a, i in enumerate(state_a_):
+        if state_a_.count(i) > 1:
+            for idx_b, j in enumerate(state_b_):
+                if state_b_.count(j) > 1 and j not in state_a_:
+                    state_a_[idx_a] = j
+                    state_b_[idx_b] = i
+                    break
+            
+    return state_a_, state_b_
+
+
+
+
+    
     pass # TODO
     # Hint: Check for each element in state_a_ if it is contained twice.
     #       If so, find a good substitute for it in state_b_
@@ -173,6 +209,24 @@ def mutation(states : list[State], chance : float) -> list[State]:
 def mutate(state : State, chance : float) -> State:
     '''Applies mutation step on one state'''
     mutated_state : State = state.copy()
+
+    
+    if random() < chance:
+     
+        while True:
+            i = randint(0, len(mutated_state) - 1)
+            j = randint(0, len(mutated_state) - 1)
+            if j != i:
+                tmp = mutated_state[i]
+                mutated_state[i] =mutated_state[j]
+                mutated_state[j] = tmp
+                break
+
+    return mutated_state
+
+
+
+    
     pass # TODO
     # Hint: Pick 2 random indexes and swap the elements on those positions
     #       Do that only with the given chance! (Suggestion: use random.random())
