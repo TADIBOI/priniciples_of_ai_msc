@@ -125,6 +125,8 @@ def selection_roulette(states : list[State],
 
     
     pass # TODO
+
+    
     # Hint: Check lecture 7 (evolution) slide 14
     #       Use choices from random library (and the weights and k optional argument)
     #           to choose k "good" states randomly
